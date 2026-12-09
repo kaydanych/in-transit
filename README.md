@@ -4,7 +4,7 @@
 
 A static map of illustrative flight and rail connections. Drag to pan, scroll or pinch to zoom, and use the fit button to return to the full view.
 
-Each row in routes.json contains a mode (0 air, 1 rail), two approximate longitude/latitude pairs and a count. Pairs are undirected and sorted geographically. Curves are illustrative, not recorded tracks.
+Flight legs and Rail legs are enabled by default. Switch either off to view grouped journeys. Each row in legs.json and routes.json contains a mode (0 air, 1 rail), two approximate longitude/latitude pairs and a count. Pairs are undirected and sorted geographically. Curves are illustrative, not recorded tracks.
 
 Serve the directory with a local HTTP server to preview. GitHub Pages serves the root of main.
 

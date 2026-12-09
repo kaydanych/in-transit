@@ -24,7 +24,22 @@ const cityNames = {
   "98.6,9.8": "Ranong",
   "100.6,13.9": "Bangkok",
   "100.7,13.7": "Bangkok",
-  "113.3,23.4": "Guangzhou"
+  "113.3,23.4": "Guangzhou",
+  "6.2,51.4": "Venlo",
+  "6.8,51.2": "Düsseldorf",
+  "10,53.6": "Hamburg",
+  "9.5,55.5": "Kolding",
+  "4.8,52.3": "Amsterdam",
+  "-118.4,33.9": "Los Angeles",
+  "2.5,49": "Paris",
+  "11.1,60.2": "Oslo",
+  "8.5,50": "Frankfurt",
+  "-9.1,38.8": "Lisbon",
+  "116.6,40.1": "Beijing",
+  "29.3,40.9": "Istanbul",
+  "7,51.5": "Essen",
+  "8.7,50.1": "Frankfurt",
+  "6.4,51.3": "Viersen"
 };
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
@@ -149,7 +164,7 @@ function drawLabels(project) {
   ctx.strokeStyle='#080916';
   ctx.fillStyle='#dedbed';
   for (const {name,x,y} of visible) {
-    if (transform.k<1.6 && placed.some(p=>Math.hypot(p.x-x,p.y-y)<30)) continue;
+    if (transform.k<1.6 && placed.some(p=>Math.hypot(p.x-x,p.y-y)<30) && visible.filter(p=>Math.hypot(p.x-x,p.y-y)<40).length>3) continue;
     const w=ctx.measureText(name).width;
     for (const [a,b] of [[x+8,y],[x-w-8,y],[x-w/2,y-15],[x-w/2,y+15],
                           [x+7,y-14],[x+7,y+14],[x-w-7,y-14],[x-w-7,y+14]]) {
@@ -166,12 +181,27 @@ function drawLabels(project) {
   ctx.restore();
 }
 
-Promise.all([d3.json('vendor/world.json'),d3.json('routes.json')]).then(([world,data])=>{
+Promise.all([d3.json('vendor/world.json'),d3.json('routes.json'),d3.json('legs.json')]).then(([world,data,legs])=>{
   land=topojson.feature(world,world.objects.countries);
-  routes=data;
+  const toggles = [...document.querySelectorAll('footer button')];
+  function updateRoutes(){
+    routes = toggles.flatMap((button,mode)=>{
+      const split = button.getAttribute('aria-pressed')==='true';
+      return (split ? legs : data).filter(route=>route[0]===mode);
+    });
+  }
+  updateRoutes();
+  for(const button of toggles){
+    button.onclick=()=>{
+      button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
+      updateRoutes();
+      if(transform.k===1 && !transform.x && !transform.y) resize();
+      else draw();
+    };
+  }
   view.call(zoom);
-  document.querySelectorAll('button').forEach((button,i)=>{
-    button.onclick=()=>i===2?view.call(zoom.transform,d3.zoomIdentity):view.call(zoom.scaleBy,i?1.6:1/1.6);
+  document.querySelectorAll('nav button').forEach((button,i)=>{
+    button.onclick=()=>i===2?resize():view.call(zoom.scaleBy,i?1.6:1/1.6);
   });
   resize();
   new ResizeObserver(resize).observe(canvas);
