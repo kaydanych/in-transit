@@ -1,0 +1,11 @@
+Offline train city locations derived from GeoNames cities15000.
+Source: https://download.geonames.org/export/dump/cities15000.zip
+Downloaded: 2026-11-27
+Copyright GeoNames and contributors. CC BY 4.0:
+https://creativecommons.org/licenses/by/4.0/
+https://www.geonames.org/
+
+Modified to retain normalized place-name aliases, longitude/latitude,
+population and country, in a compressed JSON format.
+These points represent city centres, not exact station locations or rail tracks.
+Rebuild: python3 scripts/build_city_locations.py /path/to/cities15000.zip
